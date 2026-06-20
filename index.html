@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wireless World – Premium Consumer Electronics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="try.css"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/x-jsx" id="app-jsx">
+const {useState, useEffect, useRef, useCallback} = React;
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PHONES = [
+  // Samsung
+  {id:1,brand:'Samsung',name:'Galaxy S24 Ultra',emoji:'📱',price:1199,oldPrice:1299,color:'#7FB3D3',colors:['Titanium Black','Titanium Gray','Violet'],screen:'6.8" AMOLED',ram:'12GB',storage:'256GB',camera:'200MP',battery:'5000mAh',os:'Android 14',tag:'top',bg:'linear-gradient(135deg,#1D3557,#457B9D)',image:'samsung s24 ultra.jpeg'},
+  {id:2,brand:'Samsung',name:'Galaxy A55',emoji:'📱',price:449,oldPrice:499,color:'#A8D5C2',colors:['Awesome Iceblue','Awesome Navy','Awesome Lilac'],screen:'6.6" AMOLED',ram:'8GB',storage:'128GB',camera:'50MP',battery:'5000mAh',os:'Android 14',tag:'budget',bg:'linear-gradient(135deg,#0D3B66,#1B6CA8)',image:'Galaxy A55.webp'},
+  {id:3,brand:'Samsung',name:'Galaxy Z Fold 6',emoji:'📱',price:1899,color:'#C5B8DC',colors:['Navy','Silver Shadow'],screen:'7.6" Foldable',ram:'12GB',storage:'512GB',camera:'50MP',battery:'4400mAh',os:'Android 14',tag:'top',bg:'linear-gradient(135deg,#1D3557,#2A6496)',image:'Galaxy Z Fold 6.webp'},
+  // Apple
+  {id:4,brand:'Apple',name:'iPhone 16 Pro',emoji:'📱',price:999,oldPrice:1099,color:'#F2A97E',colors:['Black Titanium','White Titanium','Desert Titanium'],screen:'6.3" Super Retina',ram:'8GB',storage:'256GB',camera:'48MP',battery:'3582mAh',os:'iOS 18',tag:'top',bg:'linear-gradient(135deg,#2D2D2D,#555)',image:'Iphone 15 pro.jpeg'},
+  {id:5,brand:'Apple',name:'iPhone 16',emoji:'📱',price:799,color:'#F5C97A',colors:['Ultramarine','Teal','Pink','White','Black'],screen:'6.1" Super Retina',ram:'8GB',storage:'128GB',camera:'48MP',battery:'3561mAh',os:'iOS 18',tag:'offer',bg:'linear-gradient(135deg,#1A1A2E,#16213E)',image:'iPhone 16 normal.webp'},
+  {id:6,brand:'Apple',name:'iPhone 15',emoji:'📱',price:599,oldPrice:699,color:'#A8D5C2',colors:['Blue','Yellow','Green','Pink','Black'],screen:'6.1" Super Retina',ram:'6GB',storage:'128GB',camera:'48MP',battery:'3349mAh',os:'iOS 17',tag:'budget',bg:'linear-gradient(135deg,#1A1A2E,#0F3460)',image:'Iphone 15 pro.jpeg'},
+  // Huawei
+  {id:7,brand:'Huawei',name:'P60 Pro',emoji:'📱',price:899,color:'#C5B8DC',colors:['Black','Rococo Pearl'],screen:'6.67" OLED',ram:'12GB',storage:'256GB',camera:'48MP',battery:'4815mAh',os:'HarmonyOS 4',tag:'top',bg:'linear-gradient(135deg,#C0392B,#7B241C)',image:'P60 Pro.webp'},
+  {id:8,brand:'Huawei',name:'Nova 12',emoji:'📱',price:349,oldPrice:399,color:'#F5C97A',colors:['Black','Blue'],screen:'6.88" OLED',ram:'8GB',storage:'256GB',camera:'50MP',battery:'4500mAh',os:'HarmonyOS 4',tag:'budget',bg:'linear-gradient(135deg,#922B21,#C0392B)',image:'huawei nova 12.webp'},
+  // Xiaomi
+  {id:9,brand:'Xiaomi',name:'14 Ultra',emoji:'📱',price:1299,color:'#F2A97E',colors:['White','Black','Titanium'],screen:'6.73" AMOLED',ram:'16GB',storage:'512GB',camera:'50MP',battery:'5000mAh',os:'Android 14',tag:'top',bg:'linear-gradient(135deg,#FF6600,#E65100)',image:'xiaomi 15 pro.jpeg'},
+  {id:10,brand:'Xiaomi',name:'Redmi Note 13',emoji:'📱',price:189,oldPrice:229,color:'#A8D5C2',colors:['Midnight Black','Ice Blue','Mint Green'],screen:'6.67" AMOLED',ram:'8GB',storage:'256GB',camera:'108MP',battery:'5000mAh',os:'Android 13',tag:'budget',bg:'linear-gradient(135deg,#E65100,#FF8C00)',image:'redmi note 13.webp'},
+  // Sony
+  {id:11,brand:'Sony',name:'Xperia 1 VI',emoji:'📱',price:1299,color:'#7FB3D3',colors:['Black','Platinum Silver'],screen:'6.5" 4K OLED',ram:'12GB',storage:'256GB',camera:'52MP',battery:'5000mAh',os:'Android 14',tag:'top',bg:'linear-gradient(135deg,#003087,#0044CC)',image:'Xperia 1 VI.webp'},
+  {id:12,brand:'Sony',name:'Xperia 10 VI',emoji:'📱',price:349,color:'#A8D5C2',colors:['Black','Blue','Lavender'],screen:'6.1" OLED',ram:'6GB',storage:'128GB',camera:'48MP',battery:'5000mAh',os:'Android 14',tag:'budget',bg:'linear-gradient(135deg,#001F54,#003087)',image:'Xperia 10 VI.webp'},
+  // LG
+  {id:13,brand:'LG',name:'Velvet 2 Pro',emoji:'📱',price:699,color:'#C5B8DC',colors:['Aurora Gray','Aurora White'],screen:'6.8" P-OLED',ram:'8GB',storage:'128GB',camera:'64MP',battery:'4500mAh',os:'Android 13',tag:'offer',bg:'linear-gradient(135deg,#A52A2A,#C0392B)',image:'Velvet 2 Pro.jpg'},
+  // Motorola
+  {id:14,brand:'Motorola',name:'Edge 50 Pro',emoji:'📱',price:599,oldPrice:649,color:'#F5C97A',colors:['Black Beauty','Luxe Lavender'],screen:'6.7" pOLED',ram:'12GB',storage:'256GB',camera:'50MP',battery:'4500mAh',os:'Android 14',tag:'offer',bg:'linear-gradient(135deg,#4A0080,#6B0FA0)',image:'motorola edge 40 pro.jpeg'},
+  {id:15,brand:'Motorola',name:'Moto G84',emoji:'📱',price:179,color:'#A8D5C2',colors:['Marshmallow Blue','Vegan Leather Black'],screen:'6.55" pOLED',ram:'12GB',storage:'256GB',camera:'50MP',battery:'5000mAh',os:'Android 13',tag:'budget',bg:'linear-gradient(135deg,#2980B9,#1A5276)',image:'Moto G84.webp'},
+  // Nokia
+  {id:16,brand:'Nokia',name:'G42 5G',emoji:'📱',price:199,color:'#7FB3D3',colors:['So Purple','So Grey'],screen:'6.56" LCD',ram:'6GB',storage:'128GB',camera:'50MP',battery:'5000mAh',os:'Android 13',tag:'budget',bg:'linear-gradient(135deg,#0039A6,#002B80)',image:'nokia x30 5G.jpeg'},
+];
+
+const TOP5_BRANDS = ['Samsung','Apple','Huawei','Xiaomi','Sony'];
+
+const OFFERS = [
+  {id:1,discount:'20% OFF',desc:'All Samsung Galaxy S series',code:'GALAXY20',bg:'linear-gradient(135deg,#1D3557,#2A6496)',color:'#fff'},
+  {id:2,discount:'$50 OFF',desc:'iPhone 15 & 16 models',code:'APPLE50',bg:'linear-gradient(135deg,#2D2D2D,#555)',color:'#fff'},
+  {id:3,discount:'15% OFF',desc:'Budget phones under $300',code:'BUDGET15',bg:'linear-gradient(135deg,#1B4332,#40916C)',color:'#fff'},
+  {id:4,discount:'Free Case',desc:'With any Xiaomi purchase',code:'XICASE',bg:'linear-gradient(135deg,#E65100,#FF8C00)',color:'#fff'},
+];
+
+const SPECS_COMPARE = ['screen','ram','storage','camera','battery','os','price'];
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+function App(){
+  const [page, setPage]       = useState('home');
+  const [user, setUser]       = useState(null);   // {name, email}
+  const [cart, setCart]       = useState([]);
+  const [compareList, setCompareList] = useState([]);
+  const [showCompare, setShowCompare] = useState(false);
+  const [activeBrand, setActiveBrand] = useState('Samsung');
+  const [modalPhone, setModalPhone]   = useState(null);
+  const [showAuthModal, setShowAuthModal] = useState(null); // 'login'|'register'
+  const [showCartModal, setShowCartModal] = useState(false);
+  const [toast, setToast]     = useState(null);
+  const [visitors, setVisitors] = useState(0);
+  const [location, setLocation] = useState('Detecting location…');
+  const [time, setTime]       = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // ── init ──
+  useEffect(()=>{
+    // visitor count: start at 1 and increment on each visit
+    const storedVisitors = localStorage.getItem('ww_visitors');
+    const parsedVisitors = storedVisitors ? parseInt(storedVisitors, 10) : NaN;
+    const previousVisitors = Number.isFinite(parsedVisitors) ? parsedVisitors : 0;
+    const v = previousVisitors + 1;
+    localStorage.setItem('ww_visitors', String(v));
+    setVisitors(v);
+
+    // geolocation
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
+            .then(r=>r.json()).then(d=>{
+              const city = d.address?.city||d.address?.town||d.address?.village||'Your City';
+              const country = d.address?.country||'';
+              setLocation(`${city}, ${country}`);
+            }).catch(()=>setLocation('Location unavailable'));
+        },
+        ()=>setLocation('Doha, Qatar')
+      );
+    } else { setLocation('Doha, Qatar'); }
+
+    // clock
+    const tick = ()=>{
+      const now = new Date();
+      setTime(now.toLocaleTimeString()+' · '+now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+    };
+    tick();
+    const t = setInterval(tick, 1000);
+    return ()=>clearInterval(t);
+  },[]);
+
+  const showToast = useCallback((msg)=>{
+    setToast(msg);
+    setTimeout(()=>setToast(null), 4500);
+  },[]);
+
+  const addToCart = useCallback((phone)=>{
+    if(!user){ showToast('⚠️ Please log in to add items to cart'); setShowAuthModal('login'); return; }
+    setCart(c=>{
+      if(c.find(x=>x.id===phone.id)){ showToast('Already in cart!'); return c; }
+      showToast(`✅ ${phone.name} added to cart`);
+      return [...c, phone];
+    });
+  },[user, showToast]);
+
+  const removeFromCart = useCallback((id)=>{
+    setCart(c=>c.filter(x=>x.id!==id));
+  },[]);
+
+  const toggleCompare = useCallback((phone)=>{
+    setCompareList(c=>{
+      if(c.find(x=>x.id===phone.id)) return c.filter(x=>x.id!==phone.id);
+      if(c.length>=3){ showToast('Max 3 phones to compare'); return c; }
+      return [...c, phone];
+    });
+  },[showToast]);
+
+  const navTo = (p)=>{ setPage(p); setMenuOpen(false); window.scrollTo(0,0); };
+
+  const NAV_ITEMS = [
+    {key:'home',label:'Home'},
+    {key:'phones',label:'Phones'},
+    {key:'compare',label:'Compare'},
+    {key:'gallery',label:'Gallery'},
+    {key:'about',label:'About Us'},
+    {key:'contact',label:'Contact'},
+    {key:'sitemap',label:'Sitemap'},
+  ];
+
+  const cartTotal = cart.reduce((s,p)=>s+p.price,0);
+
+  return (
+    <>
+      {/* NAVBAR */}
+      <nav className="navbar">
+        <div className="nav-brand" onClick={()=>navTo('home')}>
+          <span className="nav-brand-text">Wireless<span> World</span></span>
+        </div>
+
+        <div className="nav-links">
+          {NAV_ITEMS.map(n=>(
+            <button key={n.key} className={`nav-link${page===n.key?' active':''}`} onClick={()=>navTo(n.key)}>
+              {n.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="nav-right">
+          <div className="visitor-badge">👁 {visitors.toLocaleString()}</div>
+          {user ? (
+            <>
+              <button className="nav-auth-btn btn-login" onClick={()=>setShowCartModal(true)}>
+                🛒 Cart {cart.length>0&&`(${cart.length})`}
+              </button>
+              <button className="nav-auth-btn btn-register" onClick={()=>{setUser(null);showToast('Logged out');}}>
+                Hi, {user.name.split(' ')[0]} · Log Out
+              </button>
+            </>
+          ):(
+            <>
+              <button className="nav-auth-btn btn-login" onClick={()=>setShowAuthModal('login')}>Log In</button>
+              <button className="nav-auth-btn btn-register" onClick={()=>setShowAuthModal('register')}>Register</button>
+            </>
+          )}
+          <button className="hamburger" onClick={()=>setMenuOpen(m=>!m)}>
+            <span/><span/><span/>
+          </button>
+        </div>
+      </nav>
+
+      {/* MOBILE MENU */}
+      <div className={`mobile-menu${menuOpen?' open':''}`}>
+        {NAV_ITEMS.map(n=>(
+          <button key={n.key} className="mobile-nav-link" onClick={()=>navTo(n.key)}>{n.label}</button>
+        ))}
+      </div>
+
+      {/* PAGES */}
+      <main style={{paddingTop:'64px',flex:1}}>
+        {page==='home'   && <HomePage phones={PHONES} onAddCart={addToCart} onCompare={toggleCompare} compareList={compareList} onView={setModalPhone} onNavTo={navTo} user={user}/>}
+        {page==='phones' && <PhonesPage phones={PHONES} activeBrand={activeBrand} setActiveBrand={setActiveBrand} onAddCart={addToCart} onCompare={toggleCompare} compareList={compareList} onView={setModalPhone} user={user}/>}
+        {page==='compare'&& <ComparePage phones={PHONES} compareList={compareList} setCompareList={setCompareList}/>}
+        {page==='gallery'&& <GalleryPage phones={PHONES} onView={setModalPhone}/>}
+        {page==='about'  && <AboutPage/>}
+        {page==='contact'&& <ContactPage showToast={showToast}/>}
+        {page==='sitemap'&& <SitemapPage navTo={navTo}/>}
+      </main>
+
+      <Footer navTo={navTo}/>
+
+      {/* COMPARE BAR */}
+      <div className={`compare-bar${compareList.length===0?' hidden':''}`}>
+        <span style={{fontSize:'.82rem',fontWeight:600}}>Compare ({compareList.length}/3)</span>
+        <div className="compare-slots">
+          {[0,1,2].map(i=>(
+            <div key={i} className={`compare-slot${compareList[i]?' filled':''}`}>
+              {compareList[i] ? compareList[i].name.split(' ').slice(-1)[0] : ''}
+            </div>
+          ))}
+        </div>
+        {compareList.length>=2 && <button className="compare-now-btn" onClick={()=>navTo('compare')}>Compare Now</button>}
+        <button className="compare-clear" onClick={()=>setCompareList([])}>Clear</button>
+      </div>
+
+      {/* TICKER */}
+      <Ticker time={time} location={location}/>
+
+      {/* MODALS */}
+      {modalPhone && <PhoneModal phone={modalPhone} onClose={()=>setModalPhone(null)} onAddCart={addToCart} user={user}/>}
+      {showAuthModal && <AuthModal mode={showAuthModal} onClose={()=>setShowAuthModal(null)} onAuth={(u)=>{setUser(u);setShowAuthModal(null);showToast(`👋 Welcome, ${u.name}!`);}} onSwitch={(m)=>setShowAuthModal(m)}/>}
+      {showCartModal && <CartModal cart={cart} onClose={()=>setShowCartModal(false)} onRemove={removeFromCart} total={cartTotal} showToast={showToast}/>}
+      {toast && <div className="toast">🔔 {toast}</div>}
+    </>
+  );
+}
+
+// ── HOME PAGE ─────────────────────────────────────────────────────────────────
+function HomePage({phones,onAddCart,onCompare,compareList,onView,onNavTo,user}){
+  const topSelling = phones.filter(p=>p.tag==='top').slice(0,4);
+  const bestBudget = phones.filter(p=>p.tag==='budget'&&p.price<200).slice(0,4);
+  const bestOffers = phones.filter(p=>p.tag==='offer'||p.oldPrice).slice(0,4);
+  return(
+    <>
+      {/* HERO */}
+      <section className="hero">
+        <div className="hero-bg-orbs">
+          <div className="orb orb1"/><div className="orb orb2"/><div className="orb orb3"/>
+        </div>
+        <div className="hero-content">
+          <div className="hero-eyebrow">📡 Premium Consumer Electronics</div>
+          <h1 className="hero-title">The World's <span className="accent">Best Phones</span><br/>At Unbeatable Prices</h1>
+          <p className="hero-subtitle">Discover 40+ leading brands, expert guidance, and technology that fits your life. Your perfect device is just a click away.</p>
+          <div className="hero-ctas">
+            <button className="btn-primary" onClick={()=>onNavTo('phones')}>Browse All Phones</button>
+            <button className="btn-outline" onClick={()=>onNavTo('compare')}>Compare Models</button>
+          </div>
+          <div className="hero-brands">
+            <p>Trusted brands we carry</p>
+            <div className="brand-logos">
+              {['Samsung','Apple','Huawei','Xiaomi','Sony','Motorola','Nokia','LG'].map(b=>(
+                <span key={b} className="brand-pill" onClick={()=>{onNavTo('phones')}}>{b}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* STATS */}
+      <section className="section section-alt">
+        <div className="container">
+          <div className="stats-row">
+            {[{n:'40+',l:'Leading Brands'},{n:'10K+',l:'Products Available'},{n:'500K+',l:'Happy Customers'},{n:'24/7',l:'Customer Support'}].map(s=>(
+              <div key={s.l} className="stat-card">
+                <div className="stat-number">{s.n}</div>
+                <div className="stat-label">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* TOP SELLING */}
+      <section className="section">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-eyebrow">🏆 Most Wanted</span>
+            <h2 className="section-title">Top Selling Mobile Phones</h2>
+            <p className="section-sub">The phones everyone is talking about — flagship performance, reviewed and loved.</p>
+          </div>
+          <div className="phones-grid">
+            {topSelling.map(p=><PhoneCard key={p.id} phone={p} onAddCart={onAddCart} onCompare={onCompare} compareList={compareList} onView={onView} user={user}/>)}
+          </div>
+          <div style={{textAlign:'center',marginTop:'2rem'}}>
+            <button className="btn-primary" onClick={()=>onNavTo('phones')}>View All Phones →</button>
+          </div>
+        </div>
+      </section>
+
+      {/* BEST BUDGET */}
+      <section className="section section-alt">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-eyebrow">💰 Smart Spending</span>
+            <h2 className="section-title">Best Budget Smartphones</h2>
+            <p className="section-sub">Powerful performance without breaking the bank — the best phones under $200.</p>
+          </div>
+          <div className="phones-grid">
+            {bestBudget.map(p=><PhoneCard key={p.id} phone={p} onAddCart={onAddCart} onCompare={onCompare} compareList={compareList} onView={onView} user={user}/>)}
+          </div>
+        </div>
+      </section>
+
+      {/* BEST OFFERS */}
+      <section className="section">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-eyebrow">🔥 Limited Time</span>
+            <h2 className="section-title">Best Offers on Mobile</h2>
+            <p className="section-sub">Don't miss these exclusive deals — available for a limited time only.</p>
+          </div>
+          <div className="offers-grid" style={{marginBottom:'2.5rem'}}>
+            {OFFERS.map(o=>(
+              <div key={o.id} className="offer-card" style={{background:o.bg,color:o.color}}>
+                <div className="offer-card-inner">
+                  <div className="offer-discount">{o.discount}</div>
+                  <div className="offer-desc">{o.desc}</div>
+                  <div className="offer-code">{o.code}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="phones-grid">
+            {bestOffers.map(p=><PhoneCard key={p.id} phone={p} onAddCart={onAddCart} onCompare={onCompare} compareList={compareList} onView={onView} user={user}/>)}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ── PHONES PAGE ───────────────────────────────────────────────────────────────
+function PhonesPage({phones,activeBrand,setActiveBrand,onAddCart,onCompare,compareList,onView,user}){
+  const allBrands = ['All Phones',...TOP5_BRANDS,'Others'];
+  const getFiltered = ()=>{
+    if(activeBrand==='All Phones') return phones;
+    if(activeBrand==='Others') return phones.filter(p=>!TOP5_BRANDS.includes(p.brand));
+    return phones.filter(p=>p.brand===activeBrand);
+  };
+  const filtered = getFiltered();
+  const currentBg = phones.find(p=>p.brand===activeBrand)?.bg || 'linear-gradient(135deg,#1B2A3E,#2C3E50)';
+
+  return(
+    <section className="brand-section">
+      <div className="brand-bg">
+        {activeBrand!=='All Phones'&&activeBrand!=='Others' ? activeBrand.toUpperCase() : 'ALL'}
+      </div>
+      <div className="container" style={{position:'relative',zIndex:1}}>
+        <div className="section-header">
+          <span className="section-eyebrow">📱 Browse by Brand</span>
+          <h2 className="section-title">Mobile Phones Collection</h2>
+        </div>
+        <div className="brand-tabs">
+          {allBrands.map(b=>(
+            <button key={b} className={`brand-tab${activeBrand===b?' active':''}`} onClick={()=>setActiveBrand(b)}>{b}</button>
+          ))}
+        </div>
+        {activeBrand!=='All Phones'&&activeBrand!=='Others'&&(
+          <div style={{marginBottom:'2rem',padding:'1.5rem',borderRadius:14,background:currentBg,color:'#fff',display:'flex',alignItems:'center',gap:'1rem'}}>
+            <div style={{fontSize:'3rem',background:'rgba(255,255,255,.1)',borderRadius:12,width:64,height:64,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'1.5rem'}}>
+              {activeBrand[0]}
+            </div>
+            <div>
+              <div style={{fontFamily:'Sora,sans-serif',fontSize:'1.5rem',fontWeight:800}}>{activeBrand}</div>
+              <div style={{opacity:.7,fontSize:'.9rem'}}>Showing {filtered.length} model{filtered.length!==1?'s':''}</div>
+            </div>
+          </div>
+        )}
+        <div className="phones-grid">
+          {filtered.map(p=><PhoneCard key={p.id} phone={p} onAddCart={onAddCart} onCompare={onCompare} compareList={compareList} onView={onView} user={user}/>)}
+        </div>
+        {filtered.length===0&&<div style={{textAlign:'center',padding:'4rem',color:'var(--text-muted)'}}>No phones found.</div>}
+      </div>
+    </section>
+  );
+}
+
+// ── COMPARE PAGE ──────────────────────────────────────────────────────────────
+function ComparePage({phones,compareList,setCompareList}){
+  const [sel, setSel] = useState(compareList.slice(0,3));
+  const [dropOpen, setDropOpen] = useState(null);
+  useEffect(()=>setSel(compareList.slice(0,3)),[compareList]);
+
+  const setSlot = (i,phone)=>{
+    const next=[...sel];
+    next[i]=phone;
+    setSel(next);
+  };
+  const valid = sel.filter(Boolean);
+  const labels={screen:'Display',ram:'RAM',storage:'Storage',camera:'Main Camera',battery:'Battery',os:'OS',price:'Price (USD)'};
+
+  return(
+    <section className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-eyebrow">⚖️ Side by Side</span>
+          <h2 className="section-title">Compare Phones</h2>
+          <p className="section-sub">Select up to 3 phones to compare their specifications side by side.</p>
+        </div>
+
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'1rem',marginBottom:'2.5rem'}}>
+          {[0,1,2].map(i=>(
+            <div key={i} style={{position:'relative'}}>
+              <button onClick={()=>setDropOpen(dropOpen===i?null:i)} style={{width:'100%',padding:'.85rem 1rem',background:'var(--white)',border:'2px solid '+(sel[i]?'var(--sky)':'var(--sand)'),borderRadius:12,cursor:'pointer',textAlign:'left',fontFamily:'inherit',transition:'all .25s',boxShadow:sel[i]?'0 0 0 3px rgba(127,179,211,.15)':'none'}}>
+                {sel[i] ? <><span style={{fontWeight:700,color:'var(--navy)',fontSize:'.9rem'}}>{sel[i].brand} {sel[i].name}</span><br/><span style={{fontSize:'.78rem',color:'var(--text-muted)'}}>${sel[i].price}</span></> : <span style={{color:'var(--text-muted)',fontSize:'.88rem'}}>+ Select phone {i+1}</span>}
+              </button>
+              {dropOpen===i&&(
+                <div style={{position:'absolute',top:'100%',left:0,right:0,zIndex:50,background:'var(--white)',border:'1.5px solid var(--sand)',borderRadius:10,boxShadow:'var(--shadow-lg)',maxHeight:240,overflowY:'auto',marginTop:4}}>
+                  {phones.map(p=>(
+                    <div key={p.id} onClick={()=>{setSlot(i,p);setDropOpen(null);}} style={{padding:'.65rem 1rem',cursor:'pointer',fontSize:'.85rem',borderBottom:'1px solid var(--sand)',transition:'background .15s'}} onMouseEnter={e=>e.currentTarget.style.background='var(--cream)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                      <strong>{p.brand}</strong> {p.name} <span style={{color:'var(--text-muted)',fontSize:'.78rem'}}>${p.price}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {valid.length>=2?(
+          <div className="compare-table-wrap">
+            <table className="compare-table">
+              <thead>
+                <tr>
+                  <th>Specification</th>
+                  {valid.map(p=>(
+                    <th key={p.id}>
+                      <span className="compare-phone-emoji">{p.emoji}</span>
+                      {p.brand} {p.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {SPECS_COMPARE.map(spec=>(
+                  <tr key={spec}>
+                    <td>{labels[spec]||spec}</td>
+                    {valid.map(p=>(
+                      <td key={p.id} style={{fontWeight:spec==='price'?700:'inherit',color:spec==='price'?'var(--navy)':'inherit'}}>
+                        {spec==='price'?`$${p[spec]}`:p[spec]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+                <tr>
+                  <td>Colors</td>
+                  {valid.map(p=>(
+                    <td key={p.id} style={{fontSize:'.8rem'}}>{p.colors?.join(', ')}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ):(
+          <div style={{textAlign:'center',padding:'4rem 2rem',background:'var(--white)',borderRadius:'var(--radius)',boxShadow:'var(--shadow)'}}>
+            <div style={{fontSize:'3rem',marginBottom:'1rem'}}>📊</div>
+            <h3 style={{fontFamily:'Sora,sans-serif',color:'var(--navy)',marginBottom:'.5rem'}}>Select Phones to Compare</h3>
+            <p style={{color:'var(--text-muted)'}}>Choose at least 2 phones from the dropdowns above to see a side-by-side comparison.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── GALLERY PAGE ──────────────────────────────────────────────────────────────
+function GalleryPage({phones,onView}){
+  const categories=[
+    {label:'Foldables',phones:phones.filter(p=>p.name.includes('Fold')||p.name.includes('Flip'))},
+    {label:'Flagships',phones:phones.filter(p=>p.price>800)},
+    {label:'Budget Picks',phones:phones.filter(p=>p.price<300)},
+    {label:'All Phones',phones},
+  ];
+  const [tab,setTab]=useState('All Phones');
+  const shown = categories.find(c=>c.label===tab)?.phones||phones;
+  return(
+    <section className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-eyebrow">🖼 Visual Gallery</span>
+          <h2 className="section-title">Phone Gallery</h2>
+          <p className="section-sub">Explore our full catalogue in visual form.</p>
+        </div>
+        <div className="brand-tabs" style={{marginBottom:'2rem'}}>
+          {categories.map(c=>(
+            <button key={c.label} className={`brand-tab${tab===c.label?' active':''}`} onClick={()=>setTab(c.label)}>{c.label}</button>
+          ))}
+        </div>
+        <div className="gallery-grid">
+          {shown.map(p=>(
+            <div key={p.id} className="gallery-item" style={{background:p.bg||'var(--cream)'}} onClick={()=>onView(p)}>
+              {p.image ? <img src={encodeURI(p.image)} alt={p.name} style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <div style={{fontSize:'3.5rem',marginBottom:'.5rem'}}>{p.emoji}</div>}
+              <div style={{position:'absolute',bottom:0,left:0,right:0,background:'linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,0))',padding:'1rem',textAlign:'center'}}>
+                <div style={{fontFamily:'Sora,sans-serif',fontWeight:700,color:'#fff',fontSize:'.75rem',textShadow:'0 1px 4px rgba(0,0,0,.4)'}}>{p.brand} {p.name}</div>
+                <div style={{color:'rgba(255,255,255,.75)',fontSize:'.72rem'}}>${p.price}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── ABOUT PAGE ────────────────────────────────────────────────────────────────
+function AboutPage(){
+  const team=[
+    {name:'John Cepe',role:'Structure & Operations'},
+    {name:'James Estilles',role:'Responsive Design'},
+    {name:'Abdulrahman',role:'Css & Visuals'},
+    {name:'Hosam',role:' Photos '},
+  ];
+  return(
+    <section className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-eyebrow">🏢 Our Story</span>
+          <h2 className="section-title">About Wireless World</h2>
+          <p className="section-sub">Years of experience, thousands of satisfied customers, one simple mission.</p>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'3rem',marginBottom:'4rem',alignItems:'center'}}>
+          <div>
+            <h3 style={{fontFamily:'Sora,sans-serif',fontSize:'1.4rem',fontWeight:700,color:'var(--navy)',marginBottom:'1rem'}}>We connect people with technology</h3>
+            <p style={{color:'var(--text-muted)',lineHeight:1.8,marginBottom:'1rem'}}>Wireless World has years of experience in the international consumer electronics market. We have a structured, dynamic, competitive work team committed to their work with a great sense of belonging.</p>
+            <p style={{color:'var(--text-muted)',lineHeight:1.8,marginBottom:'1rem'}}>We permanently innovate in our processes and technology services portfolio in the face of challenging market changes. We constantly bet on new projects to renew our offer and add value to our customers.</p>
+            <p style={{color:'var(--text-muted)',lineHeight:1.8}}>We currently carry more than <strong style={{color:'var(--navy)'}}>40 leading brands</strong> in the consumer electronics and computer industry, including Samsung, Apple, Nokia, LG, Motorola, Alcatel, CAT, Sony, HTC, Blackberry, Huawei, ZTE, Xiaomi and many more.</p>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'1rem'}}>
+            {[{t:'Global Reach',d:'Sourcing from top manufacturers worldwide'},{t:'Trusted Quality',d:'Every product verified and guaranteed'},{t:'Expert Support',d:'24/7 customer service team'},{t:'Fast Delivery',d:'Worldwide shipping in 3-7 days'}].map(v=>(
+              <div key={v.t} style={{background:'var(--white)',borderRadius:'var(--radius)',padding:'1.25rem',boxShadow:'var(--shadow)'}}>
+                <div style={{fontWeight:700,color:'var(--navy)',fontSize:'.9rem',marginBottom:'.3rem'}}>{v.t}</div>
+                <div style={{color:'var(--text-muted)',fontSize:'.8rem',lineHeight:1.6}}>{v.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="section-header">
+          <h2 className="section-title">Our Team</h2>
+        </div>
+        <div className="team-grid">
+          {team.map(m=>(
+            <div key={m.name} className="team-card">
+              <div className="team-name">{m.name}</div>
+              <div className="team-role">{m.role}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── CONTACT PAGE ──────────────────────────────────────────────────────────────
+function ContactPage({showToast}){
+  const [form,setForm]=useState({name:'',email:'',subject:'',message:''});
+  const submit=(e)=>{e.preventDefault();showToast('✅ Message sent! We\'ll be in touch soon.');setForm({name:'',email:'',subject:'',message:''});};
+  return(
+    <section className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-eyebrow">📬 Reach Us</span>
+          <h2 className="section-title">Contact Us</h2>
+          <p className="section-sub">Have a question or need help finding the right device? We're here for you.</p>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1.5fr',gap:'3rem',alignItems:'start'}}>
+          <div>
+            {[{icon:'📍',t:'Address',v:'Wireless World HQ\n123 Tech Boulevard\nDoha, Qatar'},{icon:'📞',t:'Phone',v:'+974 4000 1234'},{icon:'📧',t:'Email',v:'hello@wirelessworld.qa'},{icon:'🕐',t:'Business Hours',v:'Mon–Fri: 9 AM – 8 PM\nSat–Sun: 10 AM – 6 PM'}].map(c=>(
+              <div key={c.t} style={{display:'flex',gap:'1rem',marginBottom:'1.5rem',background:'var(--white)',borderRadius:'var(--radius)',padding:'1.25rem',boxShadow:'var(--shadow)'}}>
+                <div style={{fontSize:'1.5rem',flexShrink:0}}>{c.icon}</div>
+                <div>
+                  <div style={{fontWeight:700,color:'var(--navy)',fontSize:'.9rem',marginBottom:'.25rem'}}>{c.t}</div>
+                  <div style={{color:'var(--text-muted)',fontSize:'.85rem',whiteSpace:'pre-line',lineHeight:1.6}}>{c.v}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={submit} style={{background:'var(--white)',borderRadius:'var(--radius)',padding:'2rem',boxShadow:'var(--shadow)'}}>
+            <div className="form-group">
+              <label className="form-label">Full Name</label>
+              <input className="form-input" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Your name" required/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Email Address</label>
+              <input className="form-input" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com" required/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Subject</label>
+              <input className="form-input" value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})} placeholder="How can we help?"/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Message</label>
+              <textarea className="form-input" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Tell us more…" required/>
+            </div>
+            <button type="submit" className="btn-primary" style={{width:'100%',padding:'.9rem',fontSize:'1rem'}}>Send Message ✈️</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── SITEMAP PAGE ──────────────────────────────────────────────────────────────
+function SitemapPage({navTo}){
+  const map=[
+    {h:'Main Pages',links:[{l:'Home',p:'home'},{l:'Phones',p:'phones'},{l:'Compare',p:'compare'},{l:'Gallery',p:'gallery'}]},
+    {h:'Company',links:[{l:'About Us',p:'about'},{l:'Contact Us',p:'contact'},{l:'Sitemap',p:'sitemap'}]},
+    {h:'Brands',links:[{l:'Samsung',p:'phones'},{l:'Apple',p:'phones'},{l:'Huawei',p:'phones'},{l:'Xiaomi',p:'phones'},{l:'Sony',p:'phones'}]},
+    {h:'Categories',links:[{l:'Top Selling',p:'home'},{l:'Best Budget',p:'home'},{l:'Best Offers',p:'home'},{l:'All Phones',p:'phones'}]},
+  ];
+  return(
+    <section className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-eyebrow">🗺 Navigation</span>
+          <h2 className="section-title">Sitemap</h2>
+        </div>
+        <div className="sitemap-grid">
+          {map.map(col=>(
+            <div key={col.h} className="sitemap-col">
+              <h3>{col.h}</h3>
+              <ul>
+                {col.links.map(l=>(
+                  <li key={l.l}><a onClick={()=>navTo(l.p)}>→ {l.l}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── PHONE CARD ────────────────────────────────────────────────────────────────
+function PhoneCard({phone,onAddCart,onCompare,compareList,onView,user}){
+  const inCompare = compareList.some(p=>p.id===phone.id);
+  const tagLabel = {top:'Top Seller',budget:'Best Budget',offer:'Hot Offer'}[phone.tag];
+  const tagClass = {top:'badge-top',budget:'badge-budget',offer:'badge-offer'}[phone.tag];
+  return(
+    <div className="phone-card">
+      <div className="phone-card-img" style={{background:phone.bg||'var(--sand)'}}>
+        {tagLabel && <span className={`phone-card-badge ${tagClass}`}>{tagLabel}</span>}
+        <button className={`compare-toggle${inCompare?' selected':''}`} onClick={()=>onCompare(phone)} title="Add to compare">
+          {inCompare?'✓':'⊕'}
+        </button>
+        {phone.image ? <img src={encodeURI(phone.image)} alt={phone.name} style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <span style={{fontSize:'4rem'}}>{phone.emoji}</span>}
+      </div>
+      <div className="phone-card-body">
+        <div className="phone-brand">{phone.brand}</div>
+        <div className="phone-name">{phone.name}</div>
+        <div className="phone-price">
+          ${phone.price}
+          {phone.oldPrice&&<span className="old-price">${phone.oldPrice}</span>}
+        </div>
+        <div className="phone-specs">
+          <span className="spec-item">📺 {phone.screen}</span>
+          <span className="spec-item">⚡ {phone.ram}</span>
+          <span className="spec-item">💾 {phone.storage}</span>
+          <span className="spec-item">📷 {phone.camera}</span>
+        </div>
+        <div className="phone-card-actions">
+          <button className="btn-sm btn-cart" onClick={()=>onAddCart(phone)} disabled={!user}>
+            {user?'Add to Cart':'🔒 Cart'}
+          </button>
+          <button className="btn-sm btn-view" onClick={()=>onView(phone)}>Details</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── PHONE MODAL ───────────────────────────────────────────────────────────────
+function PhoneModal({phone,onClose,onAddCart,user}){
+  return(
+    <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+      <div className="modal">
+        <div className="modal-header">
+          <span className="modal-title">{phone.brand} {phone.name}</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="modal-phone-header">
+            <div className="modal-phone-emoji" style={{background:phone.bg}}>
+              {phone.image ? <img src={encodeURI(phone.image)} alt={phone.name} style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <span style={{fontSize:'3rem'}}>{phone.emoji}</span>}
+            </div>
+            <div className="modal-phone-info">
+              <div className="brand-label">{phone.brand}</div>
+              <h2>{phone.name}</h2>
+              <div className="price">${phone.price}{phone.oldPrice&&<span style={{fontSize:'.9rem',fontWeight:400,color:'var(--text-muted)',textDecoration:'line-through',marginLeft:'.5rem'}}>${phone.oldPrice}</span>}</div>
+            </div>
+          </div>
+          <div className="specs-grid">
+            {[['Display',phone.screen],['RAM',phone.ram],['Storage',phone.storage],['Camera',phone.camera],['Battery',phone.battery],['OS',phone.os],['Colors',phone.colors?.join(', ')]].map(([l,v])=>(
+              <div key={l} className="spec-row">
+                <div className="spec-label">{l}</div>
+                <div className="spec-value">{v}</div>
+              </div>
+            ))}
+          </div>
+          <button className="btn-primary" style={{width:'100%',marginTop:'1.5rem',padding:'.9rem'}} onClick={()=>{onAddCart(phone);onClose();}}>
+            {user?'Add to Cart 🛒':'Log in to Add to Cart'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── AUTH MODAL ────────────────────────────────────────────────────────────────
+function AuthModal({mode,onClose,onAuth,onSwitch}){
+  const [form,setForm]=useState({name:'',email:'',password:''});
+  const submit=(e)=>{
+    e.preventDefault();
+    if(!form.email||!form.password)return;
+    onAuth({name:form.name||form.email.split('@')[0],email:form.email});
+  };
+  return(
+    <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+      <div className="modal" style={{maxWidth:440}}>
+        <div className="modal-header">
+          <span className="modal-title">{mode==='login'?'Log In':'Create Account'}</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <form onSubmit={submit}>
+            {mode==='register'&&(
+              <div className="form-group">
+                <label className="form-label">Full Name</label>
+                <input className="form-input" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Your full name" required/>
+              </div>
+            )}
+            <div className="form-group">
+              <label className="form-label">Email</label>
+              <input className="form-input" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com" required/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Password</label>
+              <input className="form-input" type="password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="••••••••" required/>
+            </div>
+            <button type="submit" className="btn-primary" style={{width:'100%',padding:'.9rem'}}>
+              {mode==='login'?'Log In':'Create Account'}
+            </button>
+          </form>
+          <p style={{textAlign:'center',marginTop:'1.25rem',fontSize:'.85rem',color:'var(--text-muted)'}}>
+            {mode==='login'?'New here? ':'Already have an account? '}
+            <span style={{color:'var(--sky)',cursor:'pointer',fontWeight:600}} onClick={()=>onSwitch(mode==='login'?'register':'login')}>
+              {mode==='login'?'Create account':'Log in'}
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── CART MODAL ────────────────────────────────────────────────────────────────
+function CartModal({cart,onClose,onRemove,total,showToast}){
+  return(
+    <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+      <div className="modal" style={{maxWidth:480}}>
+        <div className="modal-header">
+          <span className="modal-title">🛒 Your Cart ({cart.length})</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          {cart.length===0?(
+            <div style={{textAlign:'center',padding:'2rem',color:'var(--text-muted)'}}>
+              <div style={{fontSize:'3rem',marginBottom:'1rem'}}>🛒</div>
+              <p>Your cart is empty</p>
+            </div>
+          ):(
+            <>
+              {cart.map(p=>(
+                <div key={p.id} className="cart-item">
+                  <div className="cart-item-emoji">{p.emoji}</div>
+                  <div className="cart-item-info">
+                    <div className="cart-item-name">{p.brand} {p.name}</div>
+                    <div className="cart-item-price">${p.price}</div>
+                  </div>
+                  <button className="cart-item-remove" onClick={()=>onRemove(p.id)}>🗑</button>
+                </div>
+              ))}
+              <div style={{borderTop:'2px solid var(--sand)',paddingTop:'1rem',marginTop:'1rem',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'1.1rem',color:'var(--navy)'}}>Total</span>
+                <span style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'1.4rem',color:'var(--navy)'}}>${total.toLocaleString()}</span>
+              </div>
+              <button className="btn-primary" style={{width:'100%',marginTop:'1rem',padding:'.9rem'}} onClick={()=>{showToast('✅ Order placed! Thank you for shopping with Wireless World.');onClose();}}>
+                Checkout →
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── TICKER ────────────────────────────────────────────────────────────────────
+function Ticker({time,location}){
+  const msgs=[
+    `🕐 ${time}`,
+    `📍 ${location}`,
+    '📱 New Samsung Galaxy S24 Ultra now in stock!',
+    '🔥 Up to 20% off on all Apple iPhones this week',
+    '🚀 Free shipping on orders over $500',
+    '💡 Compare phones side by side — try our Compare tool',
+    '🌍 Serving customers in 50+ countries worldwide',
+    '⚡ Xiaomi 14 Ultra — best camera phone of the year',
+    '🎁 Register today and get $10 off your first order',
+  ];
+  const doubled=[...msgs,...msgs];
+  return(
+    <div className="ticker">
+      <div className="ticker-inner">
+        {doubled.map((m,i)=>(
+          <span key={i} className="ticker-item">
+            <span className="ticker-dot"/>
+            {m}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── FOOTER ────────────────────────────────────────────────────────────────────
+function Footer({navTo}){
+  return(
+    <footer>
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <div className="footer-brand">Wireless<span> World</span></div>
+            <p className="footer-desc">Your trusted destination for premium consumer electronics. 40+ brands, competitive prices, expert advice.</p>
+          </div>
+          <div>
+            <div className="footer-heading">Quick Links</div>
+            <ul className="footer-links">
+              {[['home','Home'],['phones','Phones'],['compare','Compare'],['gallery','Gallery']].map(([p,l])=>(
+                <li key={p}><a onClick={()=>navTo(p)}>{l}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="footer-heading">Company</div>
+            <ul className="footer-links">
+              {[['about','About Us'],['contact','Contact'],['sitemap','Sitemap']].map(([p,l])=>(
+                <li key={p}><a onClick={()=>navTo(p)}>{l}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="footer-heading">Top Brands</div>
+            <ul className="footer-links">
+              {['Samsung','Apple','Huawei','Xiaomi','Sony'].map(b=>(
+                <li key={b}><a onClick={()=>navTo('phones')}>{b}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          © {new Date().getFullYear()} Wireless World. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<script>
+(function(){
+  try{
+    const el = document.getElementById('app-jsx');
+    const code = el.textContent;
+    const output = Babel.transform(code, {
+      presets: ['env'],
+      plugins: [['transform-react-jsx',{runtime:'classic'}]]
+    }).code;
+    const s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.text = output;
+    document.body.appendChild(s);
+  }catch(e){
+    console.error('Babel transform failed', e);
+  }
+})();
+</script>
+</body>
+</html>
